@@ -1,0 +1,14 @@
+ERROR件数
+Camera:8件
+Database:5件
+
+WARN件数
+Camera:4件
+Database:3件
+ERRORランキング
+Camera：8件
+Database：5件
+
+WARNランキング
+Camera：4件
+Database：3件

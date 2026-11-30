@@ -1,5 +1,5 @@
 import unittest
-from day16.log_utils import create_ranking
+from log_utils import create_ranking
 
 class TestCreateRanking(unittest.TestCase):
     def test_create_ranking(self):

@@ -11,8 +11,6 @@ class TestAddNumbers(unittest.TestCase):
 
     def test_add_numbers(self):
         result = add_numbers(3, 5)
-
-        # ここにテストを書く！
         self.assertEqual(result, 8)
 
     def test_add_numbers_zero(self):
