@@ -1,38 +1,56 @@
-from concurrent.futures import thread
 import time
 import threading
 
-# ==============================
-# 処理1
-# ==============================
-def task1():
-    for i in range(5):
-        print("task1:", i)
-        time.sleep(1)
+# スレッド間で共有するデータ
+pixel_value =  [0, 0, 0]
 
 # ==============================
-# 処理2
+# 終了合図を管理するEventを作成
 # ==============================
-def task2():
-    for i in range(5):
-        print("task2:", i)
-        time.sleep(1)
+stop_event = threading.Event()
+
+# ==============================
+# wokerスレッド：画素取得役
+# ==============================
+def sample_pixel():
+    global pixel_value
+
+    # 終了の合図が届くまで繰り返す
+    while not stop_event.is_set():
+        pixel_value[0] += 10
+        pixel_value[1] += 20
+        pixel_value[2] += 30
+        print("worker:画素値を取得", pixel_value)
+
+        # 1秒間、終了合図を待つ
+        stop_event.wait(1)
 
 # ==============================
 # スレッドの作成・実行
 # ==============================
-# task1を実行するスレッドを作成する
-thread1 = threading.Thread(target=task1)
 
-#task2を実行するスレッドを作成する
-thread2 = threading.Thread(target=task2)
+# worker関数を実行するスレッドを作成
+thread = threading.Thread(target=sample_pixel)
 
-#各スレッドを開始する
-thread1.start()
-thread2.start()
+#スレッドを開始する
+thread.start() 
 
-#両方のスレッドが終了するまで待機する
-thread1.join()
-thread2.join()
+# ==============================
+# メインスレッド側の処理
+# ==============================
+
+for i in range(5):
+    print("main:映像表示中/現在の画素値", pixel_value)
+    time.sleep(1)
+
+# ==============================
+# 終了合図を送る
+# ==============================
+
+# EventをONにする
+stop_event.set()
+
+#workerの終了を待つ
+thread.join()
 
 print("すべての処理が終了しました")
