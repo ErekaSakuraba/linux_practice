@@ -1,26 +1,8 @@
+import repository
 import cv2
 import queue
 import threading
-import sqlite3
 
-#データベースに接続する
-conn = sqlite3.connect("camera.db")
-
-#SQLを実行するカーソルを作成
-cursor = conn.cursor()
-
-#テーブル作成
-cursor.execute("""
-    CREATE TABLE IF NOT EXISTS camera_data(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        blue INTEGER,
-        green INTEGER,
-        red INTEGER
-    )
-""")
-
-#変更を確定
-conn.commit()
 
 #カメラフレーム受け渡し用Queue
 frame_queue = queue.Queue()
@@ -87,27 +69,17 @@ def consumer(frame_queue):
     cv2.destroyAllWindows()
 
 def db_writer(data_queue):
-    #データベースに接続する
-    conn = sqlite3.connect("camera.db")
-    
-    #カーソルを作成する
-    cursor = conn.cursor()
 
     while True:
         color_data = data_queue.get()
 
         if color_data is None:
             break
+        repository.save_color(color_data)
 
-        cursor.execute(
-            "INSERT INTO camera_data(blue,green,red)VALUES (?,?,?)",
-            color_data
-        )
-
-    conn.commit()
-    conn.close()
 
 if __name__ == "__main__":
+    repository.create_table()
     #DB Writer用スレッドを作成
     db_thread = threading.Thread(
         target=db_writer,
@@ -131,16 +103,12 @@ if __name__ == "__main__":
     db_thread.join()
 
     #保存件数を取得
-    cursor.execute("SELECT COUNT(*) FROM camera_data")
-    count = cursor.fetchone()[0]
+    count = repository.get_count()
 
     print("保存件数：", count)
 
     #保存されたデータを取得
-    cursor.execute("SELECT * FROM camera_data")
-    rows = cursor.fetchall()
+    rows = repository.get_all_data()
 
     for row in rows:
         print(row)
-
-    conn.close()
