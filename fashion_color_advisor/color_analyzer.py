@@ -46,6 +46,8 @@ def analyze_color(image):
 
     if v < 50:
         color_name = "黒"
+    elif 10 <= h <= 25 and 20 <= s <= 60 and v >= 200:
+        color_name = "アイボリー"
     elif s < 40 and v > 200:
         color_name = "白"
     elif s < 40:
@@ -66,6 +68,8 @@ def analyze_color(image):
         color_name = "青"
     elif 126 <= h <= 169:
         color_name = "紫"
+    elif 11 <= h <= 35 and s <= 100 and v >= 150:
+        color_name = "ベージュ"
     elif 11 <= h <= 19:
         color_name = "オレンジ"
     elif 20 <= h <= 35:
